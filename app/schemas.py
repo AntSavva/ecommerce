@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from decimal import Decimal
 
@@ -59,6 +60,7 @@ class Product(BaseModel):
     name: str = Field(..., description="Название товара")
     description: str | None = Field(None, description="Описание товара")
     price: Decimal = Field(..., description="Цена товара в рублях", gt=0, decimal_places=2)
+    rating: Decimal = Field(..., description="Рейтинг товара", decimal_places=2)
     image_url: str | None = Field(None, description="URL изображения товара")
     stock: int = Field(..., description="Количество товара на складе")
     category_id: int = Field(..., description="ID категории")
@@ -78,4 +80,26 @@ class User(BaseModel):
     email: EmailStr
     is_active: bool
     role: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+
+class ReviewCreate(BaseModel):
+    product_id: int = Field(..., description="ID товара, к которому относится отзыв")
+    comment: str | None = Field(None, max_length=1000, description="Текст отзыва (может быть пустым)")
+    grade: int = Field(..., ge=1, le=5, description="Оценка от 1 до 5")
+
+
+class Review(BaseModel):
+    id: int = Field(..., description="ID отзыва")
+    user_id: int = Field(..., description="ID пользователя, оставившего отзыв")
+    product_id: int = Field(..., description="ID товара, к которому относится отзыв")
+    comment: str | None = Field(None, description="Текст отзыва")
+    comment_date: datetime = Field(..., description="Дата и время создания отзыва")
+    grade: int = Field(..., description="Оценка от 1 до 5")
+    is_active: bool = Field(..., description="Активность отзыва")
+
     model_config = ConfigDict(from_attributes=True)

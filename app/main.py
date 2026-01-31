@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import categories, products, users  # New
+from app.routers import categories, products, reviews, users  # New
 
 
 # Создаём приложение FastAPI
@@ -13,6 +13,7 @@ app = FastAPI(
 app.include_router(categories.router)
 app.include_router(products.router)
 app.include_router(users.router)   # New
+app.include_router(reviews.router)
 
 
 # Корневой эндпоинт для проверки
