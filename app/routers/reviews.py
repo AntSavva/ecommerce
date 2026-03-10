@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select, func, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_buyer, get_current_user
@@ -65,17 +65,6 @@ async def create_review(
     await db.commit()
     await db.refresh(db_review)
 
-    avg_stmt = select(func.avg(ReviewModel.grade)).where(
-        ReviewModel.product_id == review.product_id,
-        ReviewModel.is_active == True,  # noqa: E712
-    )
-    avg_rating = (await db.scalars(avg_stmt)).first() or 0
-    await db.execute(
-        text("UPDATE products SET rating = :rating WHERE id = :id"),
-        {"rating": avg_rating, "id": review.product_id},
-    )
-    await db.commit()
-
     return db_review
 
 
@@ -107,17 +96,6 @@ async def delete_review(
 
     review.is_active = False
     db.add(review)
-    await db.commit()
-
-    avg_stmt = select(func.avg(ReviewModel.grade)).where(
-        ReviewModel.product_id == review.product_id,
-        ReviewModel.is_active == True,  # noqa: E712
-    )
-    avg_rating = (await db.scalars(avg_stmt)).first() or 0
-    await db.execute(
-        text("UPDATE products SET rating = :rating WHERE id = :id"),
-        {"rating": avg_rating, "id": review.product_id},
-    )
     await db.commit()
 
     return {"message": "Review deleted"}

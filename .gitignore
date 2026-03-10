@@ -12,6 +12,7 @@ dist/
 venv/
 .venv/
 env/
+.env
 .env/
 .env.*
 .python-version
@@ -28,6 +29,7 @@ htmlcov/
 *.db
 *.sqlite
 *.sqlite3
+media/
 
 # Editor settings
 .idea/
